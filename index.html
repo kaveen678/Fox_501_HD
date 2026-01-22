@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZoroX Premium TV</title>
+    <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        :root { --plyr-color-main: #ff0055; --glass: rgba(255, 255, 255, 0.1); }
+        
+        body {
+            background: radial-gradient(circle, #1a1a1a 0%, #000000 100%);
+            color: white; font-family: 'Segoe UI', sans-serif;
+            display: flex; flex-direction: column; align-items: center; min-height: 100vh; margin: 0; padding: 20px;
+        }
+
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: 850px; }
+        .glass { background: var(--glass); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 15px; }
+        .container { width: 100%; overflow: hidden; margin-top: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        
+        #notification-bar { width: 100%; padding: 10px; margin-bottom: 15px; text-align: center; font-weight: bold; display: none; color: #ffeb3b; }
+
+        .logo-container h1 {
+            font-size: 40px; margin: 10px 0; background: linear-gradient(to right, #ff0055, #ff5588);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            font-weight: 900; text-transform: uppercase; letter-spacing: 2px;
+        }
+
+        /* Home Admin Button */
+        .btn-admin-panel {
+            padding: 12px 25px; border: none; border-radius: 30px; cursor: pointer; font-weight: bold;
+            transition: 0.3s; margin: 15px 0; background: linear-gradient(45deg, #444, #222); color: white;
+            display: flex; align-items: center; gap: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .btn-admin-panel:hover { background: linear-gradient(45deg, #555, #333); transform: scale(1.05); }
+
+        /* Channel Add Button (Green) */
+        .btn-add-channel {
+            width: 100%; padding: 14px; border: none; border-radius: 10px; cursor: pointer; font-weight: 900;
+            background: linear-gradient(45deg, #00c853, #b2ff59); color: #000;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            text-transform: uppercase; font-size: 14px; transition: 0.3s; margin-top: 10px;
+        }
+
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; margin: 5px; transition: 0.3s; }
+        .btn-notice { background: #ff0055; color: white; width: 100%; }
+        .btn-default { background: rgba(255,255,255,0.1); color: white; }
+
+        footer { padding: 40px 0 20px 0; text-align: center; color: #666; font-size: 13px; width: 100%; }
+        .designer span { color: #aaa; font-weight: bold; }
+
+        #admin-panel { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); display: none; z-index: 1000; overflow-y: auto; padding: 20px; }
+        
+        /* අයිතම මැදට ගැනීමට පහත කොටස වෙනස් කරන ලදී */
+        .admin-content { 
+            max-width: 500px; 
+            margin: 30px auto; 
+            padding: 30px; 
+            border-radius: 20px; 
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* හරස් අතට මැදට */
+            text-align: center;  /* ලේබල් මැදට */
+        }
+        
+        #login-section, #management-section { width: 100%; }
+        
+        .section-title { 
+            font-size: 18px; 
+            margin: 20px 0 10px; 
+            border-left: 4px solid #ff0055; 
+            padding-left: 10px; 
+            color: #eee; 
+            text-align: left; /* මාතෘකාව පමණක් වමට තබා ගත්තෙමු (පැත්තක ඉරක් ඇති නිසා) */
+        }
+        
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            margin: 8px 0; 
+            border-radius: 8px; 
+            border: 1px solid #333; 
+            background: #111; 
+            color: white; 
+            outline: none; 
+            box-sizing: border-box; 
+            text-align: center; /* Text box එක ඇතුලත අකුරු මැදට */
+        }
+        input:focus { border-color: #ff0055; }
+
+        .channel-list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #222; text-align: left; }
+    </style>
+</head>
+<body>
+
+<div id="notification-bar" class="glass"></div>
+
+<div class="main-wrapper">
+    <div class="logo-container"><h1>ZoroX</h1></div>
+
+    <button class="btn-admin-panel" onclick="showAdmin()">
+        <i class="fas fa-user-shield"></i> Open Settings
+    </button>
+
+    <div class="container glass"><video id="player" playsinline controls></video></div>
+    <div id="home-channels" style="margin-top: 25px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;"></div>
+</div>
+
+<footer>
+    <div class="copyright">©2026 All Right Received</div>
+    <div class="designer">Design & Powered By <span>Kaveen Chamodya</span></div>
+</footer>
+
+<div id="admin-panel">
+    <div class="admin-content glass">
+        <h2 style="text-align: center; margin-bottom: 25px;"><i class="fas fa-lock"></i> Admin Dashboard</h2>
+        
+        <div id="login-section">
+            <input type="password" id="admin-key" placeholder="Enter Admin Password">
+            <button class="btn btn-notice" onclick="checkKey()">Verify Identity</button>
+            <button class="btn btn-default" style="width: 100%; margin-top: 10px;" onclick="hideAdmin()">Close</button>
+        </div>
+
+        <div id="management-section" style="display:none;">
+            <div class="section-title">System Message</div>
+            <input type="text" id="notif-input" placeholder="Enter server message...">
+            <button class="btn btn-notice" onclick="updateNotif()"><i class="fas fa-paper-plane"></i> Update Notice</button>
+
+            <div class="section-title">Channel Management</div>
+            <input type="text" id="ch-name" placeholder="Channel Name">
+            <input type="text" id="ch-url" placeholder="m3u8 Stream Link">
+            <button class="btn-add-channel" onclick="addChannel()">
+                <i class="fas fa-plus-circle"></i> Add New Channel
+            </button>
+
+            <div class="section-title">Manage Content</div>
+            <div id="admin-channel-list"></div>
+            
+            <button class="btn btn-default" onclick="hideAdmin()" style="width: 100%; margin-top: 30px;">
+                <i class="fas fa-sign-out-alt"></i> Exit Admin
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<script src="https://cdn.plyr.io/3.7.8/plyr.js"></script>
+
+<script>
+    let channels = JSON.parse(localStorage.getItem('zorox_channels')) || [];
+    const video = document.querySelector('#player');
+    let hls = new Hls();
+    let player;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        player = new Plyr(video, { settings: ['quality'] });
+        renderHomeChannels();
+        if(channels.length > 0) playStream(channels[0].url);
+        const msg = localStorage.getItem('zorox_notif');
+        if(msg) { 
+            const b = document.getElementById('notification-bar'); 
+            b.innerText = "📢 " + msg; 
+            b.style.display = 'block'; 
+        }
+    });
+
+    function playStream(url) {
+        if (Hls.isSupported()) {
+            hls.destroy(); hls = new Hls();
+            hls.loadSource(url); hls.attachMedia(video);
+            hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                const qualities = hls.levels.map(l => l.height);
+                player.config.quality = { default: 0, options: [0, ...qualities], forced: true, onChange: (q) => {
+                    if(q===0) hls.currentLevel = -1;
+                    else hls.levels.forEach((l, i) => { if(l.height === q) hls.currentLevel = i; });
+                }};
+            });
+        }
+    }
+
+    function showAdmin() { document.getElementById('admin-panel').style.display = 'block'; }
+    function hideAdmin() { 
+        document.getElementById('admin-panel').style.display = 'none'; 
+        document.getElementById('admin-key').value = '';
+    }
+
+    function checkKey() {
+        if(document.getElementById('admin-key').value === "544544") {
+            document.getElementById('login-section').style.display = 'none';
+            document.getElementById('management-section').style.display = 'block';
+            renderAdminChannels();
+        } else {
+            alert("අවසර නැත! නිවැරදි කේතය ඇතුළත් කරන්න.");
+        }
+    }
+
+    function addChannel() {
+        const name = document.getElementById('ch-name').value;
+        const url = document.getElementById('ch-url').value;
+        if(name && url) {
+            channels.push({ name, url, updated: new Date().toLocaleString() });
+            localStorage.setItem('zorox_channels', JSON.stringify(channels));
+            document.getElementById('ch-name').value = ''; 
+            document.getElementById('ch-url').value = '';
+            renderAdminChannels(); 
+            renderHomeChannels();
+            alert("චැනලය සාර්ථකව ඇතුළත් කළා!");
+        }
+    }
+
+    function deleteChannel(i) {
+        if(confirm("මෙම චැනලය ඉවත් කරනවාද?")) {
+            channels.splice(i, 1);
+            localStorage.setItem('zorox_channels', JSON.stringify(channels));
+            renderAdminChannels(); 
+            renderHomeChannels();
+        }
+    }
+
+    function updateNotif() {
+        localStorage.setItem('zorox_notif', document.getElementById('notif-input').value);
+        location.reload();
+    }
+
+    function renderAdminChannels() {
+        document.getElementById('admin-channel-list').innerHTML = channels.map((ch, i) => `
+            <div class="channel-list-item glass" style="margin-bottom:10px; border-radius:10px; padding:10px;">
+                <span><b>${ch.name}</b><br><small style="color:#888">${ch.updated}</small></span>
+                <button onclick="deleteChannel(${i})" style="color:#ff3333; background:none; border:none; cursor:pointer; font-size:18px;"><i class="fas fa-trash-alt"></i></button>
+            </div>
+        `).join('');
+    }
+
+    function renderHomeChannels() {
+        document.getElementById('home-channels').innerHTML = channels.map((ch) => `
+            <button class="btn btn-default glass" onclick="playStream('${ch.url}')">${ch.name}</button>
+        `).join('');
+    }
+</script>
+
+</body>
+</html>
